@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS wall_state (
 """
 
 
-def _get_db_path(config: dict[str, Any]) -> Path:
+def _ensure_db_path(config: dict[str, Any]) -> Path:
     cache_dir = Path(config.get("cache_dir", str(Path.home() / ".scansci-pdf" / "cache")))
     cache_dir.mkdir(parents=True, exist_ok=True)
     return cache_dir / _DB_FILENAME
@@ -55,7 +55,7 @@ def _conn(config: dict[str, Any]):
     temp-dir cleanup. Per-operation open/close makes the module leak-free by
     construction (WAL keeps concurrent access cheap).
     """
-    db_path = _get_db_path(config)
+    db_path = _ensure_db_path(config)
     conn = sqlite3.connect(str(db_path), check_same_thread=False, timeout=5)
     try:
         conn.execute("PRAGMA journal_mode=WAL")
